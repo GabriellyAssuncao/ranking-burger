@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>🍔 Ranking Hambúrguer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bun: #e9b872;
+    --bun-dark: #c98a3d;
+    --bun-light: #f6d9a3;
+    --cream: #fbf0dc;
+    --cream-2: #f5e3c3;
+    --patty: #6b3a1e;
+    --patty-2: #4a2412;
+    --cheese: #ffc93c;
+    --lettuce: #7cb342;
+    --tomato: #e4572e;
+    --ink: #4a2412;
+    --shadow: 0 6px 0 var(--patty-2);
+    --radius: 22px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: "Fredoka", system-ui, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 20% 10%, #fff7e8 0, transparent 40%),
+      radial-gradient(circle at 80% 90%, #f3d9ab 0, transparent 45%),
+      var(--cream);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ---------- Gergelins flutuando ---------- */
+  #seeds { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .seed {
+    position: absolute;
+    top: -20px;
+    width: 8px; height: 14px;
+    background: #fff6e0;
+    border: 1.5px solid #e2c48e;
+    border-radius: 50%;
+    opacity: .8;
+    animation: fall linear forwards;
+  }
+  @keyframes fall {
+    to { transform: translateY(110vh) rotate(var(--rot)); }
+  }
+
+  main { position: relative; z-index: 1; max-width: 980px; margin: 0 auto; padding: 40px 20px 80px; }
+
+  /* ---------- Cabeçalho ---------- */
+  header { text-align: center; margin-bottom: 36px; }
+
+  .burger {
+    width: 150px;
+    margin: 0 auto 18px;
+    cursor: pointer;
+    animation: bob 3s ease-in-out infinite;
+    user-select: none;
+  }
+  .burger > div { margin: 0 auto; transition: transform .35s cubic-bezier(.3,1.8,.5,1); }
+  .burger:hover .b-top { transform: translateY(-14px) rotate(-4deg); }
+  .burger:hover .b-lettuce { transform: translateY(-9px); }
+  .burger:hover .b-cheese { transform: translateY(-5px); }
+  .burger:hover .b-tomato { transform: translateY(-2px); }
+  .burger.squish { animation: squish .45s ease; }
+
+  .b-top {
+    height: 62px; width: 150px;
+    background: radial-gradient(ellipse at 40% 30%, var(--bun-light), var(--bun) 55%, var(--bun-dark));
+    border-radius: 75px 75px 14px 14px;
+    border: 4px solid var(--patty-2);
+    position: relative;
+  }
+  .b-top i {
+    position: absolute; width: 7px; height: 12px; background: #fff6e0;
+    border-radius: 50%; border: 1.5px solid #d9b77c;
+  }
+  .b-lettuce {
+    height: 16px; width: 160px; margin-top: -4px !important;
+    background: var(--lettuce);
+    border: 4px solid var(--patty-2);
+    border-radius: 10px;
+    clip-path: polygon(0 0,100% 0,100% 70%,95% 100%,90% 70%,85% 100%,80% 70%,75% 100%,70% 70%,65% 100%,60% 70%,55% 100%,50% 70%,45% 100%,40% 70%,35% 100%,30% 70%,25% 100%,20% 70%,15% 100%,10% 70%,5% 100%,0 70%);
+  }
+  .b-tomato {
+    height: 12px; width: 140px; margin-top: -2px !important;
+    background: var(--tomato); border: 4px solid var(--patty-2); border-radius: 8px;
+  }
+  .b-cheese {
+    height: 14px; width: 156px; margin-top: -2px !important;
+    background: var(--cheese); border: 4px solid var(--patty-2); border-radius: 6px;
+    clip-path: polygon(0 0,100% 0,100% 60%,82% 60%,76% 100%,70% 60%,30% 60%,24% 100%,18% 60%,0 60%);
+  }
+  .b-patty {
+    height: 30px; width: 154px; margin-top: -5px !important;
+    background: linear-gradient(var(--patty), var(--patty-2));
+    border: 4px solid var(--patty-2); border-radius: 16px;
+  }
+  .b-bottom {
+    height: 28px; width: 146px; margin-top: -2px !important;
+    background: linear-gradient(var(--bun), var(--bun-dark));
+    border: 4px solid var(--patty-2); border-radius: 8px 8px 24px 24px;
+  }
+
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  @keyframes squish {
+    0% { transform: scale(1,1); } 30% { transform: scale(1.18,.78); }
+    60% { transform: scale(.92,1.1); } 100% { transform: scale(1,1); }
+  }
+
+  h1 {
+    font-family: "Lilita One", cursive;
+    font-size: clamp(2.6rem, 7vw, 4.6rem);
+    letter-spacing: 1px;
+    color: var(--bun);
+    -webkit-text-stroke: 3px var(--patty-2);
+    paint-order: stroke fill;
+    text-shadow: 0 6px 0 var(--patty-2);
+    line-height: 1.05;
+  }
+  h1 span { display: inline-block; animation: pop .6s cubic-bezier(.3,1.8,.5,1) backwards; }
+
+  @keyframes pop { from { transform: scale(0) rotate(-20deg); opacity: 0; } }
+
+  .subtitle {
+    margin-top: 14px; font-size: 1.15rem; font-weight: 500; opacity: .85;
+  }
+
+  /* ---------- Estatísticas ---------- */
+  .stats {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 30px 0 46px;
+  }
+  .stat {
+    background: #fff9ee; border: 3px solid var(--patty-2); border-radius: 18px;
+    box-shadow: 0 5px 0 var(--patty-2); padding: 14px 10px; text-align: center;
+    transition: transform .2s;
+  }
+  .stat:hover { transform: translateY(-4px) rotate(-1.5deg); }
+  .stat b { display: block; font-family: "Lilita One"; font-size: 2rem; color: var(--bun-dark); }
+  .stat small { font-weight: 600; font-size: .9rem; }
+
+  /* ---------- Títulos de seção ---------- */
+  h2 {
+    font-family: "Lilita One"; font-size: 2rem; text-align: center; margin-bottom: 26px;
+    color: var(--patty);
+  }
+  h2::before, h2::after { content: "🍟"; margin: 0 12px; display: inline-block; animation: wiggle 2s ease-in-out infinite; }
+  h2::after { animation-delay: 1s; }
+  @keyframes wiggle { 0%,100% { transform: rotate(-10deg); } 50% { transform: rotate(10deg); } }
+
+  /* ---------- Pódio ---------- */
+  .podium {
+    display: grid; grid-template-columns: 1fr 1.15fr 1fr; align-items: end; gap: 16px;
+    margin-bottom: 60px;
+  }
+  .podium-item { text-align: center; cursor: pointer; }
+  .podium-item .card-top {
+    background: #fff9ee; border: 4px solid var(--patty-2); border-radius: var(--radius);
+    padding: 18px 12px 14px; box-shadow: var(--shadow); position: relative; margin-bottom: 14px;
+    transition: transform .25s cubic-bezier(.3,1.8,.5,1);
+  }
+  .podium-item:hover .card-top { transform: translateY(-8px) rotate(var(--tilt, -2deg)); }
+  .medal { font-size: 2.8rem; display: block; margin-top: -48px; filter: drop-shadow(0 3px 0 rgba(0,0,0,.15)); }
+  .podium-item.first .medal { font-size: 3.4rem; animation: bob 2s ease-in-out infinite; }
+  .podium-name { font-family: "Lilita One"; font-size: 1.4rem; margin: 6px 0 4px; line-height: 1.1; }
+  .podium-score { font-family: "Lilita One"; font-size: 2.4rem; color: var(--bun-dark); -webkit-text-stroke: 1.5px var(--patty-2); }
+  .podium-note { font-size: .9rem; margin-top: 6px; opacity: .8; font-style: italic; }
+  .step {
+    border: 4px solid var(--patty-2); border-radius: 16px 16px 6px 6px; box-shadow: var(--shadow);
+    font-family: "Lilita One"; font-size: 2.6rem; color: #fff; -webkit-text-stroke: 2px var(--patty-2);
+    paint-order: stroke fill;
+    display: flex; align-items: flex-start; justify-content: center; padding-top: 10px;
+    transform-origin: bottom; animation: grow .9s cubic-bezier(.3,1.5,.5,1) backwards;
+  }
+  .first .step { height: 160px; background: linear-gradient(#ffd75e, #f0a81c); animation-delay: .5s; }
+  .second .step { height: 115px; background: linear-gradient(#e6e6e6, #b5b5b5); animation-delay: .3s; }
+  .third .step { height: 85px; background: linear-gradient(#e7a46b, #b86b30); animation-delay: .7s; }
+  .first .card-top { border-color: #c98a00; box-shadow: 0 6px 0 #c98a00, 0 0 0 6px rgba(255,201,60,.35); }
+  @keyframes grow { from { transform: scaleY(0); } }
+
+  /* ---------- Controles ---------- */
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center;
+    margin-bottom: 26px;
+  }
+  .search {
+    flex: 1 1 240px; max-width: 320px;
+    font: inherit; font-size: 1rem; padding: 11px 16px; border-radius: 999px;
+    border: 3px solid var(--patty-2); background: #fff9ee; color: var(--ink); outline: none;
+    box-shadow: 0 4px 0 var(--patty-2);
+  }
+  .search:focus { background: #fff; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .chip {
+    font: inherit; font-weight: 600; font-size: .92rem; cursor: pointer;
+    padding: 8px 14px; border-radius: 999px; border: 3px solid var(--patty-2);
+    background: #fff9ee; color: var(--ink); box-shadow: 0 4px 0 var(--patty-2);
+    transition: transform .15s, background .2s;
+  }
+  .chip:hover { transform: translateY(-2px); }
+  .chip:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--patty-2); }
+  .chip.active { background: var(--bun); }
+
+  /* ---------- Lista ---------- */
+  .list { display: flex; flex-direction: column; gap: 14px; }
+
+  .item {
+    display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: 16px;
+    background: #fff9ee; border: 3px solid var(--patty-2); border-radius: var(--radius);
+    padding: 14px 20px 14px 14px; box-shadow: 0 5px 0 var(--patty-2);
+    cursor: pointer; position: relative;
+    opacity: 0; transform: translateY(30px) scale(.97);
+    transition: opacity .5s ease, transform .5s cubic-bezier(.3,1.4,.5,1), box-shadow .2s, background .2s;
+  }
+  .item.visible { opacity: 1; transform: none; }
+  .item.visible:hover { transform: translateY(-4px) rotate(-.6deg); background: #fffdf6; }
+  .item.hidden { display: none; }
+
+  .rank {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, var(--bun-light), var(--bun) 60%, var(--bun-dark));
+    border: 3px solid var(--patty-2);
+    display: grid; place-items: center;
+    font-family: "Lilita One"; font-size: 1.5rem; color: #fff; -webkit-text-stroke: 1.5px var(--patty-2);
+    paint-order: stroke fill;
+    transition: transform .4s cubic-bezier(.3,1.8,.5,1);
+  }
+  .item:hover .rank { transform: rotate(-15deg) scale(1.08); }
+
+  .info { min-width: 0; }
+  .name { font-family: "Lilita One"; font-size: 1.35rem; letter-spacing: .3px; }
+  .tier {
+    display: inline-block; font-size: .78rem; font-weight: 700; padding: 2px 10px; border-radius: 999px;
+    border: 2px solid var(--patty-2); margin-left: 8px; vertical-align: middle; background: var(--cream-2);
+  }
+  .meter {
+    margin-top: 8px; height: 14px; border-radius: 999px; background: #f1dfbf;
+    border: 2.5px solid var(--patty-2); overflow: hidden;
+  }
+  .meter-fill {
+    height: 100%; width: 0; border-radius: 999px;
+    background: repeating-linear-gradient(90deg, var(--patty) 0 18px, var(--patty-2) 18px 22px);
+    transition: width 1.2s cubic-bezier(.2,.9,.3,1);
+  }
+  .note {
+    max-height: 0; overflow: hidden; transition: max-height .35s ease, margin .35s ease;
+    font-size: .95rem;
+  }
+  .note span {
+    display: inline-block; background: var(--cream-2); border: 2px dashed var(--bun-dark);
+    border-radius: 12px; padding: 6px 12px;
+  }
+  .item.open .note { max-height: 80px; margin-top: 10px; }
+  .has-note::after {
+    content: "💬"; position: absolute; top: -12px; right: -8px; font-size: 1.4rem;
+    animation: wiggle 2.4s ease-in-out infinite;
+  }
+
+  .score {
+    font-family: "Lilita One"; font-size: 2.1rem; color: var(--bun-dark);
+    -webkit-text-stroke: 1.5px var(--patty-2); paint-order: stroke fill; min-width: 64px; text-align: right;
+  }
+  .score small { font-size: 1rem; color: var(--ink); -webkit-text-stroke: 0; opacity: .6; }
+
+  .empty { text-align: center; font-size: 1.2rem; padding: 30px; display: none; }
+
+  footer { text-align: center; margin-top: 60px; font-weight: 500; opacity: .75; }
+
+  /* ---------- Explosão de emojis ---------- */
+  .burst {
+    position: fixed; pointer-events: none; z-index: 50; font-size: 1.6rem;
+    animation: burst .9s ease-out forwards;
+  }
+  @keyframes burst {
+    to { transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(.4); opacity: 0; }
+  }
+
+  /* ---------- Responsivo ---------- */
+  @media (max-width: 680px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .podium { grid-template-columns: 1fr; gap: 40px; }
+    .podium .step { display: none; }
+    .podium-item.first { order: -1; }
+    .item { grid-template-columns: 48px 1fr auto; gap: 12px; padding: 12px 14px 12px 10px; }
+    .rank { width: 46px; height: 46px; font-size: 1.2rem; }
+    .name { font-size: 1.1rem; }
+    .tier { display: block; width: fit-content; margin: 4px 0 0; }
+    .score { font-size: 1.6rem; min-width: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .item { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+  <div id="seeds"></div>
+
+  <main>
+    <header>
+      <div class="burger" id="burger" title="Me aperta!">
+        <div class="b-top" id="bunTop"></div>
+        <div class="b-lettuce"></div>
+        <div class="b-tomato"></div>
+        <div class="b-cheese"></div>
+        <div class="b-patty"></div>
+        <div class="b-bottom"></div>
+      </div>
+      <h1 id="title">Ranking Hambúrguer</h1>
+      <p class="subtitle">Meu ranking pessoal dos burgers que já visitei na cidade 🍔</p>
+    </header>
+
+    <section class="stats">
+      <div class="stat"><b data-count="0" id="statTotal">0</b><small>lugares provados</small></div>
+      <div class="stat"><b data-count="0" data-decimals="1" id="statAvg">0</b><small>nota média</small></div>
+      <div class="stat"><b data-count="0" data-decimals="1" id="statMax">0</b><small>melhor nota</small></div>
+      <div class="stat"><b data-count="0" data-decimals="1" id="statMin">0</b><small>pior nota</small></div>
+    </section>
+
+    <h2>Pódio</h2>
+    <section class="podium" id="podium"></section>
+
+    <h2>Ranking completo</h2>
+    <div class="controls">
+      <input class="search" id="search" type="search" placeholder="🔍 Buscar hamburgueria..." />
+      <div class="chips" id="chips"></div>
+    </div>
+    <section class="list" id="list"></section>
+    <p class="empty" id="empty">Nenhum burger encontrado 😢</p>
+
+    <footer>Feito com fome 🍔 &middot; Clique num card pra ver meus comentários</footer>
+  </main>
+
+<script src="data.js"></script>
+<script>
+  // ---------- Dados (gerados pelo sync.js a partir do Notion) ----------
+  const burgers = [...(window.BURGERS || [])]
+    .sort((a, b) => b.score - a.score)
+    .map((b, i) => ({ ...b, rank: i + 1 }));
+
+  const tiers = [
+    { id: "top",   min: 9,  label: "🔥 Imperdível" },
+    { id: "great", min: 8,  label: "😋 Muito bom" },
+    { id: "good",  min: 7,  label: "🙂 Bom" },
+    { id: "ok",    min: 5,  label: "😐 Ok" },
+    { id: "bad",   min: 0,  label: "😬 Evite" },
+  ];
+  const tierOf = s => tiers.find(t => s >= t.min);
+  const fmt = n => n.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+  // ---------- Título com letras pulando ----------
+  const title = document.getElementById("title");
+  title.innerHTML = [...title.textContent]
+    .map((c, i) => c === " " ? " " : `<span style="animation-delay:${i * 45}ms">${c}</span>`)
+    .join("");
+
+  // ---------- Gergelins no pão ----------
+  const bunTop = document.getElementById("bunTop");
+  [[30,14,-20],[55,8,10],[82,12,-5],[105,18,25],[42,30,40],[70,28,-30],[95,34,15],[20,34,0],[118,36,-15]]
+    .forEach(([x, y, r]) => {
+      const s = document.createElement("i");
+      s.style.cssText = `left:${x}px;top:${y}px;transform:rotate(${r}deg)`;
+      bunTop.appendChild(s);
+    });
+
+  // ---------- Explosão de emojis ----------
+  const burstEmojis = ["🍔", "🍟", "🧀", "🥓", "🍅", "🥬", "⭐"];
+  function burst(x, y, count = 10, pool = burstEmojis) {
+    for (let i = 0; i < count; i++) {
+      const el = document.createElement("span");
+      el.className = "burst";
+      el.textContent = pool[Math.floor(Math.random() * pool.length)];
+      const angle = Math.random() * Math.PI * 2;
+      const dist = 60 + Math.random() * 90;
+      el.style.left = x - 12 + "px";
+      el.style.top = y - 12 + "px";
+      el.style.setProperty("--dx", Math.cos(angle) * dist + "px");
+      el.style.setProperty("--dy", Math.sin(angle) * dist + "px");
+      el.style.setProperty("--r", (Math.random() * 360 - 180) + "deg");
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 950);
+    }
+  }
+
+  const burger = document.getElementById("burger");
+  burger.addEventListener("click", e => {
+    burger.classList.remove("squish");
+    void burger.offsetWidth;
+    burger.classList.add("squish");
+    burst(e.clientX, e.clientY, 14);
+  });
+
+  // ---------- Estatísticas com contagem ----------
+  const scores = burgers.map(b => b.score);
+  document.getElementById("statTotal").dataset.count = burgers.length;
+  document.getElementById("statAvg").dataset.count = scores.reduce((a, b) => a + b, 0) / scores.length;
+  document.getElementById("statMax").dataset.count = Math.max(...scores);
+  document.getElementById("statMin").dataset.count = Math.min(...scores);
+
+  function countUp(el) {
+    const target = parseFloat(el.dataset.count);
+    const dec = parseInt(el.dataset.decimals || "0", 10);
+    const start = performance.now();
+    const dur = 1400;
+    (function tick(now) {
+      const p = Math.min((now - start) / dur, 1);
+      const eased = 1 - Math.pow(1 - p, 3);
+      const v = target * eased;
+      el.textContent = dec ? fmt(v) : Math.round(v);
+      if (p < 1) requestAnimationFrame(tick);
+    })(start);
+  }
+  document.querySelectorAll("[data-count]").forEach(el => setTimeout(() => countUp(el), 400));
+
+  // ---------- Pódio ----------
+  const podium = document.getElementById("podium");
+  const podiumOrder = [
+    { b: burgers[1], cls: "second", medal: "🥈", tilt: "-2deg" },
+    { b: burgers[0], cls: "first",  medal: "👑", tilt: "0deg" },
+    { b: burgers[2], cls: "third",  medal: "🥉", tilt: "2deg" },
+  ];
+  podium.innerHTML = podiumOrder.map(({ b, cls, medal, tilt }) => `
+    <div class="podium-item ${cls}" style="--tilt:${tilt}">
+      <div class="card-top">
+        <span class="medal">${medal}</span>
+        <div class="podium-name">${b.name}</div>
+        <div class="podium-score">${fmt(b.score)}</div>
+        ${b.note ? `<div class="podium-note">“${b.note}”</div>` : ""}
+      </div>
+      <div class="step">${b.rank}º</div>
+    </div>`).join("");
+
+  podium.querySelectorAll(".podium-item").forEach(el =>
+    el.addEventListener("click", e => burst(e.clientX, e.clientY, 16, ["⭐", "✨", "🏆", "🍔"])));
+
+  // Chuva de confete de boas-vindas pro campeão
+  setTimeout(() => {
+    const first = podium.querySelector(".first .card-top");
+    if (!first) return;
+    const r = first.getBoundingClientRect();
+    burst(r.left + r.width / 2, r.top + 20, 18, ["⭐", "✨", "🏆", "👑"]);
+  }, 1500);
+
+  // ---------- Lista ----------
+  const list = document.getElementById("list");
+  list.innerHTML = burgers.map(b => {
+    const t = tierOf(b.score);
+    return `
+      <article class="item ${b.note ? "has-note" : ""}" data-tier="${t.id}" data-name="${b.name.toLowerCase()}">
+        <div class="rank">${b.rank}</div>
+        <div class="info">
+          <span class="name">${b.name}</span><span class="tier">${t.label}</span>
+          <div class="meter"><div class="meter-fill" data-w="${b.score * 10}"></div></div>
+          ${b.note ? `<div class="note"><span>💬 ${b.note}</span></div>` : ""}
+        </div>
+        <div class="score">${fmt(b.score)}<small>/10</small></div>
+      </article>`;
+  }).join("");
+
+  const items = [...list.querySelectorAll(".item")];
+
+  // Aparecer ao rolar
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      const el = entry.target;
+      el.classList.add("visible");
+      const fill = el.querySelector(".meter-fill");
+      setTimeout(() => (fill.style.width = fill.dataset.w + "%"), 150);
+      io.unobserve(el);
+    });
+  }, { threshold: 0.15 });
+  items.forEach((el, i) => {
+    el.style.transitionDelay = `${(i % 6) * 60}ms`;
+    io.observe(el);
+  });
+
+  // Clique: abre comentário + explosão
+  items.forEach(el => el.addEventListener("click", e => {
+    el.style.transitionDelay = "0ms";
+    if (el.classList.contains("has-note")) el.classList.toggle("open");
+    const tier = el.dataset.tier;
+    const pool = tier === "bad" ? ["😬", "🤢", "💀"] : tier === "ok" ? ["😐", "🍔", "🤷"] : burstEmojis;
+    burst(e.clientX, e.clientY, 9, pool);
+  }));
+
+  // ---------- Filtros ----------
+  const chips = document.getElementById("chips");
+  const counts = Object.fromEntries(tiers.map(t => [t.id, burgers.filter(b => tierOf(b.score).id === t.id).length]));
+  chips.innerHTML =
+    `<button class="chip active" data-tier="all">Todos</button>` +
+    tiers.filter(t => counts[t.id]).map(t => `<button class="chip" data-tier="${t.id}">${t.label} (${counts[t.id]})</button>`).join("");
+
+  let activeTier = "all";
+  const search = document.getElementById("search");
+  const empty = document.getElementById("empty");
+
+  function applyFilters() {
+    const q = search.value.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+    let shown = 0;
+    items.forEach(el => {
+      const name = el.dataset.name.normalize("NFD").replace(/[̀-ͯ]/g, "");
+      const ok = (activeTier === "all" || el.dataset.tier === activeTier) && name.includes(q);
+      el.classList.toggle("hidden", !ok);
+      if (ok) shown++;
+    });
+    empty.style.display = shown ? "none" : "block";
+  }
+
+  chips.addEventListener("click", e => {
+    const btn = e.target.closest(".chip");
+    if (!btn) return;
+    chips.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c === btn));
+    activeTier = btn.dataset.tier;
+    applyFilters();
+  });
+  search.addEventListener("input", applyFilters);
+
+  // ---------- Gergelins caindo no fundo ----------
+  const seeds = document.getElementById("seeds");
+  function spawnSeed() {
+    if (document.hidden) return;
+    const s = document.createElement("div");
+    s.className = "seed";
+    s.style.left = Math.random() * 100 + "vw";
+    s.style.setProperty("--rot", (Math.random() * 720 - 360) + "deg");
+    const dur = 8 + Math.random() * 8;
+    s.style.animationDuration = dur + "s";
+    s.style.scale = (0.6 + Math.random() * 0.8).toFixed(2);
+    seeds.appendChild(s);
+    setTimeout(() => s.remove(), dur * 1000);
+  }
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    for (let i = 0; i < 6; i++) setTimeout(spawnSeed, i * 500);
+    setInterval(spawnSeed, 900);
+  }
+</script>
+</body>
+</html>
